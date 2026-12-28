@@ -18,15 +18,14 @@ public class ReservationService {
     }
 
     /**
-     * 실험 1: 락이 없는 예매. 여러 명이 동시에 요청하면 같은 좌석이 여러 번 팔린다.
+     * 실험 2-1: 비관적 락. 좌석을 읽을 때 잠가서, 다음 요청은 앞 요청이 끝날 때까지 기다린다.
      *
-     * 1번과 3번 사이에 다른 요청이 끼어들 수 있다는 게 문제다.
-     * &#64;Transactional만으로는 막지 못한다.
+     * 잠금은 트랜잭션이 끝날 때 풀리므로 &#64;Transactional이 꼭 필요하다.
      */
     @Transactional
     public Reservation reserve(Long seatId, Long userId) {
-        // 1. 좌석을 읽고
-        Seat seat = seatRepository.findById(seatId)
+        // 1. 좌석을 잠그면서 읽고
+        Seat seat = seatRepository.findByIdForUpdate(seatId)
                 .orElseThrow(() -> new NotFoundException("좌석을 찾을 수 없습니다: " + seatId));
 
         // 2. 비어 있는지 확인하고
