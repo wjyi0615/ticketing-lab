@@ -34,7 +34,11 @@
 
 ## 다시 실행하기
 
+실험 2부터는 테스트 구조가 바뀌어서, 이 실험 당시의 코드로 돌아가 실행한다.
+
 ```bash
+git checkout a7f53fe
 ./gradlew test
 SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=20 ./gradlew test
+git checkout main
 ```

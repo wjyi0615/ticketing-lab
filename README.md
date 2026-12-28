@@ -28,21 +28,28 @@ curl -i -X POST localhost:8080/reservations \
   -d '{"seatId": 1, "userId": 42}'
 ```
 
-## 동시성 테스트
+## 테스트
 
 ```bash
-./gradlew test
+./gradlew test            # 같은 좌석에 100명이 동시에 요청해도 예매가 1건인지 방식별로 확인
+./gradlew lockBenchmark   # 방식별 중복 예매, 처리량, 응답 시간 비교
 ```
 
-같은 좌석에 100명이 동시에 요청하고 예매가 1건인지 확인합니다.
-락이 없던 실험 1에서는 실패했고, 비관적 락을 적용한 뒤로는 통과해야 합니다.
+예매 방식은 `application.yml`의 `reservation.strategy`에서 고릅니다.
+
+| 값 | 방식 |
+|---|---|
+| `no-lock` | 락 없음 (중복 예매 발생, 비교용) |
+| `pessimistic` | 비관적 락 |
+| `optimistic` | 낙관적 락 |
+| `conditional-update` | 조건부 UPDATE |
 
 ## 실험
 
 | | 질문 | 상태 |
 |---|---|---|
 | 1 | [락이 없으면 몇 명에게 중복으로 팔리나?](docs/experiments/01-no-lock.md) | 완료: 커넥션 풀 크기만큼 중복 |
-| 2 | 비관적 락, 낙관적 락, 조건부 UPDATE 중 뭐가 나은가? | 진행 중 |
+| 2 | [비관적 락, 낙관적 락, 조건부 UPDATE 중 뭐가 나은가?](docs/experiments/02-lock-comparison.md) | 진행 중 |
 | 3 | 서버를 1대에서 3대로 늘리면 3배 빨라지나? | 예정 |
 | 4 | 대기열을 넣으면 DB가 버티나? | 예정 |
 | 5 | 결제 직후 서버를 죽이면 데이터가 맞나? | 예정 |

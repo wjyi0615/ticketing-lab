@@ -32,8 +32,7 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-tasks.named('test') {
-    useJUnitPlatform()
+tasks.withType(Test).configureEach {
     // DB 상태에 따라 결과가 달라지므로 매번 다시 실행한다.
     outputs.upToDateWhen { false }
     testLogging {
@@ -41,4 +40,16 @@ tasks.named('test') {
         showStandardStreams = true
         exceptionFormat = 'short'
     }
+}
+
+tasks.named('test') {
+    useJUnitPlatform { excludeTags 'benchmark' }
+}
+
+tasks.register('lockBenchmark', Test) {
+    description = '예매 방식별 성능을 비교한다.'
+    group = 'verification'
+    useJUnitPlatform { includeTags 'benchmark' }
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
 }
