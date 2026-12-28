@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: ticketing-lab
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/ticketing}
+    username: ${DB_USERNAME:ticketing}
+    password: ${DB_PASSWORD:ticketing}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none # 테이블은 schema.sql로 직접 관리한다
+  sql:
+    init:
+      mode: always
