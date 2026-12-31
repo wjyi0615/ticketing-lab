@@ -1,5 +1,7 @@
 package com.ticketinglab.common;
 
+import com.ticketinglab.payment.OrderNotPayableException;
+import com.ticketinglab.payment.PaymentGatewayException;
 import com.ticketinglab.queue.NotAdmittedException;
 import com.ticketinglab.reservation.SeatAlreadyReservedException;
 import org.springframework.http.HttpStatus;
@@ -13,6 +15,16 @@ public class ApiExceptionHandler {
     @ExceptionHandler(NotFoundException.class)
     public ProblemDetail handleNotFound(NotFoundException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(OrderNotPayableException.class)
+    public ProblemDetail handleNotPayable(OrderNotPayableException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    @ExceptionHandler(PaymentGatewayException.class)
+    public ProblemDetail handleGateway(PaymentGatewayException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, e.getMessage());
     }
 
     @ExceptionHandler(NotAdmittedException.class)

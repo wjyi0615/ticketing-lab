@@ -20,6 +20,9 @@ docker compose up -d --wait   # PostgreSQL (localhost:5433), Redis (localhost:63
 | GET | `/concerts` | 공연 목록 |
 | GET | `/concerts/{concertId}/seats` | 좌석 목록 |
 | POST | `/reservations` | 좌석 예매. 이미 예매된 좌석이면 409 |
+| POST | `/orders` | 좌석을 잡음. 5분 안에 결제하지 않으면 풀림 |
+| POST | `/orders/{orderId}/payment` | 결제하고 예매 확정. 여러 번 보내도 한 번만 결제됨 |
+| GET | `/orders/{orderId}` | 주문 상태 |
 | POST | `/queue/tokens` | 줄 서기. 번호표와 순번을 받음 |
 | GET | `/queue/tokens/{token}` | 순번 확인. 차례가 되면 입장 |
 | DELETE | `/queue/tokens/{token}` | 줄이나 입장 상태에서 나가기 |
@@ -40,6 +43,7 @@ curl -i -X POST localhost:8080/reservations \
 ./gradlew lockBenchmark   # 방식별 중복 예매, 처리량, 응답 시간 비교
 ./load/run.sh             # 앱 서버 1~3대에 k6로 부하를 주고 비교 (모두 Docker로 실행)
 ./load/rush.sh            # 이용자 3,000명이 한꺼번에 몰릴 때 대기열이 없을 때와 있을 때 비교
+./load/pay.sh             # 결제 도중 서버를 강제로 끄고 결제 기록과 예매를 비교
 ```
 
 예매 방식은 `application.yml`의 `reservation.strategy`에서 고릅니다.
@@ -59,10 +63,10 @@ curl -i -X POST localhost:8080/reservations \
 | 2 | [비관적 락, 낙관적 락, 조건부 UPDATE 중 뭐가 나은가?](docs/experiments/02-lock-comparison.md) | 완료: 낙관적 락 선택 |
 | 3 | [서버를 1대에서 3대로 늘리면 3배 빨라지나?](docs/experiments/03-scale-out.md) | 완료: 3대면 1.9배, 중복 예매 0건 |
 | 4 | [이용자가 한꺼번에 몰리면 대기열이 도움이 되나?](docs/experiments/04-waiting-queue.md) | 완료: 포기 89% → 1% |
-| 5 | 결제 직후 서버를 죽이면 데이터가 맞나? | 예정 |
+| 5 | [결제 도중에 서버를 죽이면 데이터가 맞나?](docs/experiments/05-payment-crash.md) | 진행 중 |
 
 예상이 틀렸거나 막혔던 일은 [시행착오](docs/troubleshooting.md)에 모았습니다.
 
 ## 범위 밖
 
-로그인은 다루지 않아 `userId`를 요청으로 받습니다. 실제 결제 연동도 하지 않습니다.
+로그인은 다루지 않아 `userId`를 요청으로 받습니다. 실제 결제 연동도 하지 않고 가짜 결제 서버(`fake-pg`)를 씁니다.

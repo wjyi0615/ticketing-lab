@@ -37,4 +37,13 @@ public class VersionedSeat {
     public void reserve() {
         this.status = SeatStatus.RESERVED;
     }
+
+    // 결제하는 동안 잡아둔다.
+    public void hold() {
+        this.status = SeatStatus.HELD;
+    }
+
+    public void release() {
+        this.status = SeatStatus.AVAILABLE;
+    }
 }

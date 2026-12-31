@@ -1,4 +1,4 @@
-# run.sh와 rush.sh가 함께 쓰는 함수
+# load 폴더의 스크립트가 함께 쓰는 함수
 
 dc() { docker compose -f compose.yaml -f compose.load.yaml "$@"; }
 sql() { dc exec -T postgres psql -U ticketing -d ticketing -qtA -v ON_ERROR_STOP=1 "$@"; }
@@ -15,6 +15,7 @@ quiet() {
 
 delete_load_data() {
   sql -c "DELETE FROM reservation WHERE seat_id IN (SELECT s.id FROM seat s JOIN concert c ON c.id = s.concert_id WHERE c.title = '부하 테스트')" \
+      -c "DELETE FROM orders WHERE seat_id IN (SELECT s.id FROM seat s JOIN concert c ON c.id = s.concert_id WHERE c.title = '부하 테스트')" \
       -c "DELETE FROM seat WHERE concert_id IN (SELECT id FROM concert WHERE title = '부하 테스트')" \
       -c "DELETE FROM concert WHERE title = '부하 테스트'"
 }
@@ -48,7 +49,7 @@ finish() {
   stop_watch_db || true
   rm -rf "$TMP"
   delete_load_data || true
-  dc rm -sf app nginx >/dev/null 2>&1 || true
+  dc rm -sf app nginx fake-pg >/dev/null 2>&1 || true
 }
 
 # 앱을 빌드하고 DB와 Redis를 준비한다. 끝나거나 중단되면 정리한다.

@@ -24,3 +24,18 @@ CREATE TABLE IF NOT EXISTS reservation (
 );
 
 CREATE INDEX IF NOT EXISTS idx_reservation_seat_id ON reservation (seat_id);
+
+-- 실험 5: 좌석을 잡아두고 결제를 기다리는 주문
+CREATE TABLE IF NOT EXISTS orders (
+    id         UUID PRIMARY KEY,
+    seat_id    BIGINT      NOT NULL REFERENCES seat (id),
+    user_id    BIGINT      NOT NULL,
+    amount     INT         NOT NULL,
+    status     VARCHAR(20) NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    paying_at  TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS idx_orders_seat_id ON orders (seat_id);
+-- 아직 끝나지 않은 주문만 찾는 작업이 1~2초마다 돈다
+CREATE INDEX IF NOT EXISTS idx_orders_unfinished ON orders (status) WHERE status IN ('PENDING', 'PAYING');
