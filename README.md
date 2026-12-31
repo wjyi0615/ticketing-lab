@@ -65,7 +65,7 @@ curl -i -X POST localhost:8080/reservations \
 | 3 | [서버를 1대에서 3대로 늘리면 3배 빨라지나?](docs/experiments/03-scale-out.md) | 완료: 3대면 1.9배, 중복 예매 0건 |
 | 4 | [이용자가 한꺼번에 몰리면 대기열이 도움이 되나?](docs/experiments/04-waiting-queue.md) | 완료: 포기 89% → 1% |
 | 5 | [결제 도중에 서버를 죽이면 데이터가 맞나?](docs/experiments/05-payment-crash.md) | 완료: 돈만 나간 주문 10건, 중복 결제 93건 → 모두 0건 |
-| 6 | [예매됐는데 이용자가 모르는 경우를 없앨 수 있나?](docs/experiments/06-lost-response.md) | 측정 전 |
+| 6 | [예매됐는데 이용자가 모르는 경우를 없앨 수 있나?](docs/experiments/06-lost-response.md) | 완료: 예매된 줄 모르는 이용자 113명 → 0명 |
 
 예상이 틀렸거나 막혔던 일은 [시행착오](docs/troubleshooting.md)에 모았습니다.
 
