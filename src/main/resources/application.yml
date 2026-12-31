@@ -11,9 +11,22 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: none # 테이블은 schema.sql로 직접 관리한다
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6380}
+      repositories:
+        enabled: false
   sql:
     init:
       mode: always
 
 reservation:
   strategy: optimistic # no-lock, pessimistic, optimistic, conditional-update
+
+# 실험 4: 대기열. 켜면 입장한 사람만 좌석 조회와 예매를 할 수 있다
+queue:
+  enabled: false
+  max-active: 50 # 동시에 입장할 수 있는 사람 수
+  active-seconds: 60 # 입장한 뒤 이 시간이 지나면 자리를 비운다
+  waiting-seconds: 30 # 이 시간 동안 순번을 확인하지 않은 대기자는 뺀다

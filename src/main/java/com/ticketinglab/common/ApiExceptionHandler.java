@@ -1,5 +1,6 @@
 package com.ticketinglab.common;
 
+import com.ticketinglab.queue.NotAdmittedException;
 import com.ticketinglab.reservation.SeatAlreadyReservedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -12,6 +13,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(NotFoundException.class)
     public ProblemDetail handleNotFound(NotFoundException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(NotAdmittedException.class)
+    public ProblemDetail handleNotAdmitted(NotAdmittedException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
     }
 
     @ExceptionHandler(SeatAlreadyReservedException.class)

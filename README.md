@@ -9,7 +9,7 @@
 Docker와 JDK 21이 필요합니다.
 
 ```bash
-docker compose up -d --wait   # PostgreSQL (localhost:5433)
+docker compose up -d --wait   # PostgreSQL (localhost:5433), Redis (localhost:6380)
 ./gradlew bootRun             # http://localhost:8080
 ```
 
@@ -20,6 +20,11 @@ docker compose up -d --wait   # PostgreSQL (localhost:5433)
 | GET | `/concerts` | 공연 목록 |
 | GET | `/concerts/{concertId}/seats` | 좌석 목록 |
 | POST | `/reservations` | 좌석 예매. 이미 예매된 좌석이면 409 |
+| POST | `/queue/tokens` | 줄 서기. 번호표와 순번을 받음 |
+| GET | `/queue/tokens/{token}` | 순번 확인. 차례가 되면 입장 |
+| DELETE | `/queue/tokens/{token}` | 줄이나 입장 상태에서 나가기 |
+
+`/queue`는 `queue.enabled=true`일 때만 있습니다. 이때 좌석 조회와 예매에는 입장한 번호표(`X-Queue-Token` 헤더)가 필요하고, 없으면 403입니다.
 
 ```bash
 curl localhost:8080/concerts
@@ -34,6 +39,7 @@ curl -i -X POST localhost:8080/reservations \
 ./gradlew test            # 같은 좌석에 100명이 동시에 요청해도 예매가 1건인지 방식별로 확인
 ./gradlew lockBenchmark   # 방식별 중복 예매, 처리량, 응답 시간 비교
 ./load/run.sh             # 앱 서버 1~3대에 k6로 부하를 주고 비교 (모두 Docker로 실행)
+./load/rush.sh            # 이용자 3,000명이 한꺼번에 몰릴 때 대기열이 없을 때와 있을 때 비교
 ```
 
 예매 방식은 `application.yml`의 `reservation.strategy`에서 고릅니다.
@@ -52,8 +58,10 @@ curl -i -X POST localhost:8080/reservations \
 | 1 | [락이 없으면 몇 명에게 중복으로 팔리나?](docs/experiments/01-no-lock.md) | 완료: 커넥션 풀 크기만큼 중복 |
 | 2 | [비관적 락, 낙관적 락, 조건부 UPDATE 중 뭐가 나은가?](docs/experiments/02-lock-comparison.md) | 완료: 낙관적 락 선택 |
 | 3 | [서버를 1대에서 3대로 늘리면 3배 빨라지나?](docs/experiments/03-scale-out.md) | 완료: 3대면 1.9배, 중복 예매 0건 |
-| 4 | 대기열을 넣으면 DB가 버티나? | 예정 |
+| 4 | [이용자가 한꺼번에 몰리면 대기열이 도움이 되나?](docs/experiments/04-waiting-queue.md) | 진행 중 |
 | 5 | 결제 직후 서버를 죽이면 데이터가 맞나? | 예정 |
+
+예상이 틀렸거나 막혔던 일은 [시행착오](docs/troubleshooting.md)에 모았습니다.
 
 ## 범위 밖
 
