@@ -1,5 +1,7 @@
 # ticketing-lab
 
+[![test](https://github.com/wjyi0615/ticketing-lab/actions/workflows/test.yml/badge.svg)](https://github.com/wjyi0615/ticketing-lab/actions/workflows/test.yml)
+
 같은 좌석에 여러 명이 동시에 몰릴 때 예매가 정확한지, 직접 깨뜨리고 고치면서 확인하는 백엔드 실험입니다.
 
 ## 실행

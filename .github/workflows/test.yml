@@ -1,0 +1,34 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read # 코드를 읽기만 한다
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: PostgreSQL과 Redis 실행
+        run: docker compose up -d --wait
+
+      - name: 테스트
+        run: ./gradlew test
+
+      - name: 부하 테스트 스크립트와 설정 문법 확인
+        run: |
+          for script in load/*.sh; do bash -n "$script"; done
+          docker compose -f compose.yaml -f compose.load.yaml config --quiet
