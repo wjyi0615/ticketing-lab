@@ -5,13 +5,17 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeast;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.ticketinglab.payment.OrderNotPayableException;
 import com.ticketinglab.payment.PaymentGateway;
+import com.ticketinglab.payment.PaymentGatewayException;
 import com.ticketinglab.payment.PaymentRecoveryJob;
 import com.ticketinglab.payment.PaymentService;
 import com.ticketinglab.reservation.SeatAlreadyReservedException;
@@ -125,6 +129,40 @@ class PaymentTest {
 
         verify(gateway).cancel(order.getId());
         assertThat(reservations()).isZero();
+    }
+
+    @Test
+    void 취소하기_전에_서버가_죽으면_복구_작업이_취소한다() {
+        TicketOrder order = expiredWithMoneyTaken();
+
+        recovery.run();
+
+        verify(gateway, atLeastOnce()).cancel(order.getId());
+        assertThat(needsRefundCheck(order)).isFalse();
+    }
+
+    @Test
+    void 취소가_실패하면_다음에_다시_취소한다() {
+        doThrow(new PaymentGatewayException(null)).doNothing().when(gateway).cancel(any());
+        TicketOrder order = expiredWithMoneyTaken();
+
+        recovery.run();
+        recovery.run();
+
+        verify(gateway, atLeast(2)).cancel(order.getId());
+        assertThat(needsRefundCheck(order)).isFalse();
+    }
+
+    // 돈은 나갔는데 주문이 만료됐고, 취소하기 전에 서버가 죽었다고 본다.
+    private TicketOrder expiredWithMoneyTaken() {
+        TicketOrder order = orders.hold(seatId, 1L);
+        when(gateway.isPaid(order.getId())).thenReturn(true);
+        jdbc.update("UPDATE orders SET status = 'EXPIRED', paying_at = now() - interval '1 minute' WHERE id = ?", order.getId());
+        return order;
+    }
+
+    private boolean needsRefundCheck(TicketOrder order) {
+        return jdbc.queryForObject("SELECT paying_at IS NOT NULL FROM orders WHERE id = ?", Boolean.class, order.getId());
     }
 
     private void expireNow(TicketOrder order) {

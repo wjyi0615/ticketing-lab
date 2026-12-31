@@ -89,6 +89,17 @@ public class OrderService {
         return orders.findTop100ByStatusAndPayingAtBefore(OrderStatus.PAYING, before);
     }
 
+    /** 결제를 시도한 적이 있는데 만료된 주문. 돈이 나갔는지 아직 확인하지 않았다. */
+    @Transactional(readOnly = true)
+    public List<TicketOrder> findExpiredAfterPaying(Instant before) {
+        return orders.findTop100ByStatusAndPayingAtBefore(OrderStatus.EXPIRED, before);
+    }
+
+    @Transactional
+    public void finishExpired(TicketOrder order) {
+        orders.finishExpired(order.getId());
+    }
+
     private VersionedSeat findSeat(Long seatId) {
         return seats.findById(seatId)
                 .orElseThrow(() -> new NotFoundException("좌석을 찾을 수 없습니다: " + seatId));

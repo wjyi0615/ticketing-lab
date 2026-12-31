@@ -39,3 +39,5 @@ CREATE TABLE IF NOT EXISTS orders (
 CREATE INDEX IF NOT EXISTS idx_orders_seat_id ON orders (seat_id);
 -- 아직 끝나지 않은 주문만 찾는 작업이 1~2초마다 돈다
 CREATE INDEX IF NOT EXISTS idx_orders_unfinished ON orders (status) WHERE status IN ('PENDING', 'PAYING');
+-- 만료됐지만 돈이 나갔는지 확인해야 하는 주문
+CREATE INDEX IF NOT EXISTS idx_orders_expired_after_paying ON orders (paying_at) WHERE status = 'EXPIRED' AND paying_at IS NOT NULL;

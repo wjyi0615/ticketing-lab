@@ -42,6 +42,14 @@ public interface OrderRepository extends JpaRepository<TicketOrder, UUID> {
             """)
     int stopPaying(@Param("id") UUID id, @Param("before") Instant before);
 
+    // 만료된 주문의 결제를 다 확인했다. payingAt이 비면 다시 확인하지 않는다.
+    @Modifying
+    @Query("""
+            update TicketOrder o set o.payingAt = null
+            where o.id = :id and o.status = com.ticketinglab.order.OrderStatus.EXPIRED
+            """)
+    int finishExpired(@Param("id") UUID id);
+
     List<TicketOrder> findTop100ByStatusAndExpiresAtBefore(OrderStatus status, Instant now);
 
     List<TicketOrder> findTop100ByStatusAndPayingAtBefore(OrderStatus status, Instant before);
