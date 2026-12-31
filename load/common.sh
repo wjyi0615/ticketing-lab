@@ -14,7 +14,8 @@ quiet() {
 }
 
 delete_load_data() {
-  sql -c "DELETE FROM reservation WHERE seat_id IN (SELECT s.id FROM seat s JOIN concert c ON c.id = s.concert_id WHERE c.title = '부하 테스트')" \
+  sql -c "DELETE FROM notification WHERE order_id IN (SELECT o.id FROM orders o JOIN seat s ON s.id = o.seat_id JOIN concert c ON c.id = s.concert_id WHERE c.title = '부하 테스트')" \
+      -c "DELETE FROM reservation WHERE seat_id IN (SELECT s.id FROM seat s JOIN concert c ON c.id = s.concert_id WHERE c.title = '부하 테스트')" \
       -c "DELETE FROM orders WHERE seat_id IN (SELECT s.id FROM seat s JOIN concert c ON c.id = s.concert_id WHERE c.title = '부하 테스트')" \
       -c "DELETE FROM seat WHERE concert_id IN (SELECT id FROM concert WHERE title = '부하 테스트')" \
       -c "DELETE FROM concert WHERE title = '부하 테스트'"
@@ -49,7 +50,7 @@ finish() {
   stop_watch_db || true
   rm -rf "$TMP"
   delete_load_data || true
-  dc rm -sf app nginx fake-pg >/dev/null 2>&1 || true
+  dc rm -sf app nginx fake-pg fake-notify >/dev/null 2>&1 || true
 }
 
 # 앱을 빌드하고 DB와 Redis를 준비한다. 끝나거나 중단되면 정리한다.

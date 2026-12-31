@@ -44,6 +44,7 @@ curl -i -X POST localhost:8080/reservations \
 ./load/run.sh             # 앱 서버 1~3대에 k6로 부하를 주고 비교 (모두 Docker로 실행)
 ./load/rush.sh            # 이용자 3,000명이 한꺼번에 몰릴 때 대기열이 없을 때와 있을 때 비교
 ./load/pay.sh             # 결제 도중 서버를 강제로 끄고 결제 기록과 예매를 비교
+./load/notify.sh          # 결제 도중 서버를 강제로 끄고, 예매됐는데 모르는 이용자가 남는지 확인
 ```
 
 예매 방식은 `application.yml`의 `reservation.strategy`에서 고릅니다.
@@ -64,9 +65,10 @@ curl -i -X POST localhost:8080/reservations \
 | 3 | [서버를 1대에서 3대로 늘리면 3배 빨라지나?](docs/experiments/03-scale-out.md) | 완료: 3대면 1.9배, 중복 예매 0건 |
 | 4 | [이용자가 한꺼번에 몰리면 대기열이 도움이 되나?](docs/experiments/04-waiting-queue.md) | 완료: 포기 89% → 1% |
 | 5 | [결제 도중에 서버를 죽이면 데이터가 맞나?](docs/experiments/05-payment-crash.md) | 완료: 돈만 나간 주문 10건, 중복 결제 93건 → 모두 0건 |
+| 6 | [예매됐는데 이용자가 모르는 경우를 없앨 수 있나?](docs/experiments/06-lost-response.md) | 측정 전 |
 
 예상이 틀렸거나 막혔던 일은 [시행착오](docs/troubleshooting.md)에 모았습니다.
 
 ## 범위 밖
 
-로그인은 다루지 않아 `userId`를 요청으로 받습니다. 실제 결제 연동도 하지 않고 가짜 결제 서버(`fake-pg`)를 씁니다.
+로그인은 다루지 않아 `userId`를 요청으로 받습니다. 실제 결제 연동도 하지 않고 가짜 결제 서버(`fake-pg`)를 씁니다. 알림도 가짜 서버(`fake-notify`)로 보냅니다.

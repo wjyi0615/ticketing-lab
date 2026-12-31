@@ -3,6 +3,8 @@ package com.ticketinglab.order;
 import com.ticketinglab.common.NotFoundException;
 import com.ticketinglab.concert.VersionedSeat;
 import com.ticketinglab.concert.VersionedSeatRepository;
+import com.ticketinglab.notification.Notification;
+import com.ticketinglab.notification.NotificationRepository;
 import com.ticketinglab.reservation.Reservation;
 import com.ticketinglab.reservation.ReservationRepository;
 import com.ticketinglab.reservation.SeatAlreadyReservedException;
@@ -23,13 +25,15 @@ public class OrderService {
     private final OrderRepository orders;
     private final VersionedSeatRepository seats;
     private final ReservationRepository reservations;
+    private final NotificationRepository notifications;
     private final Duration holdTime;
 
     public OrderService(OrderRepository orders, VersionedSeatRepository seats, ReservationRepository reservations,
-                        @Value("${order.hold-seconds}") int holdSeconds) {
+                        NotificationRepository notifications, @Value("${order.hold-seconds}") int holdSeconds) {
         this.orders = orders;
         this.seats = seats;
         this.reservations = reservations;
+        this.notifications = notifications;
         this.holdTime = Duration.ofSeconds(holdSeconds);
     }
 
@@ -55,7 +59,7 @@ public class OrderService {
         return orders.startPaying(orderId, Instant.now()) == 1;
     }
 
-    /** 예매를 확정한다. 여러 번 불러도 처음 한 번만 true이고 예매도 한 번만 생긴다. */
+    /** 예매를 확정한다. 여러 번 불러도 처음 한 번만 true이고 예매와 알림도 한 번만 생긴다. */
     @Transactional
     public boolean confirm(TicketOrder order) {
         if (orders.confirm(order.getId()) == 0) {
@@ -63,6 +67,7 @@ public class OrderService {
         }
         findSeat(order.getSeatId()).reserve();
         reservations.save(new Reservation(order.getSeatId(), order.getUserId()));
+        notifications.save(new Notification(order.getId(), order.getUserId())); // 함께 커밋되므로 확정됐는데 알림이 없는 경우는 없다
         return true;
     }
 

@@ -1,6 +1,10 @@
 spring:
   application:
     name: ticketing-lab
+  task:
+    scheduling:
+      pool:
+        size: 3 # 만료, 결제 복구, 알림 작업이 서로를 기다리지 않게 한다
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5433/ticketing}
     username: ${DB_USERNAME:ticketing}
@@ -38,3 +42,8 @@ payment:
   flow: safe # naive, safe
   gateway-url: ${PAYMENT_GATEWAY_URL:http://localhost:9090}
   recover-after-seconds: 10 # 결제하다 이 시간 넘게 멈춘 주문은 결제 서버에 확인한다
+
+# 실험 6: 예매가 확정되면 알린다
+notification:
+  enabled: true
+  url: ${NOTIFICATION_URL:http://localhost:9091}

@@ -7,7 +7,8 @@ import { Counter } from 'k6/metrics';
 const BASE_URL = __ENV.BASE_URL || 'http://nginx';
 const FIRST_SEAT_ID = Number(__ENV.FIRST_SEAT_ID);
 const USERS = Number(__ENV.USERS);
-const SPREAD = 10; // 결제하는 시점을 10초에 걸쳐 흩는다
+const SPREAD = Number(__ENV.SPREAD || 10); // 결제하는 시점을 이 시간(초)에 걸쳐 흩는다
+const CLOSE_EVERY = Number(__ENV.CLOSE_EVERY || 0); // 이 수마다 한 명은 결제를 누르고 응답을 받기 전에 창을 닫는다. 0이면 없음
 
 const params = { headers: { 'Content-Type': 'application/json' }, timeout: '5s' };
 const paid = new Counter('paid');
@@ -30,6 +31,11 @@ export default function () {
   sleep(Math.random() * SPREAD);
 
   const url = `${BASE_URL}/orders/${order.orderId}/payment`;
+  if (CLOSE_EVERY && user % CLOSE_EVERY === 1) {
+    http.post(url, null, { ...params, timeout: '200ms' });
+    gaveUp.add(1);
+    return;
+  }
   let ok;
   if (user % 10 === 0) {
     const both = http.batch([['POST', url, null, params], ['POST', url, null, params]]);
@@ -43,8 +49,12 @@ export default function () {
     sleep(1);
     ok = http.post(url, null, params).status === 200;
   }
-  if (ok) paid.add(1);
-  else gaveUp.add(1);
+  if (ok) {
+    paid.add(1);
+    console.log(`SEEN ${order.orderId}`); // 완료 화면을 본 주문. notify.sh가 읽는다
+  } else {
+    gaveUp.add(1);
+  }
 }
 
 function holdSeat(seatId, userId) {
