@@ -23,7 +23,8 @@ run_once() {
 
   watch_db > "$TMP/db" &
   result=$(dc --progress quiet run --rm -T --no-deps k6 run --quiet \
-    -e CONCERT_ID="$concert" -e USERS="$USERS" -e QUEUE="$QUEUE_ENABLED" /load/rush.js </dev/null)
+    -e CONCERT_ID="$concert" -e USERS="$USERS" -e QUEUE="$QUEUE_ENABLED" /load/rush.js </dev/null 2>"$TMP/k6.log") \
+    || { tail -20 "$TMP/k6.log" >&2; return 1; } # 이용자가 포기할 때마다 나오는 경고는 숨기고, k6가 실패했을 때만 보여준다
   stop_watch_db; wait
 
   sleep 10 # 이용자가 포기한 요청도 서버에는 남아 있을 수 있어 다 처리될 때까지 기다린다
