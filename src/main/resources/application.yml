@@ -16,4 +16,4 @@ spring:
       mode: always
 
 reservation:
-  strategy: pessimistic # no-lock, pessimistic, optimistic, conditional-update
+  strategy: optimistic # no-lock, pessimistic, optimistic, conditional-update
