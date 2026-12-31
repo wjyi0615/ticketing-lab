@@ -33,6 +33,7 @@ curl -i -X POST localhost:8080/reservations \
 ```bash
 ./gradlew test            # 같은 좌석에 100명이 동시에 요청해도 예매가 1건인지 방식별로 확인
 ./gradlew lockBenchmark   # 방식별 중복 예매, 처리량, 응답 시간 비교
+./load/run.sh             # 앱 서버 1~3대에 k6로 부하를 주고 비교 (모두 Docker로 실행)
 ```
 
 예매 방식은 `application.yml`의 `reservation.strategy`에서 고릅니다.
@@ -50,7 +51,7 @@ curl -i -X POST localhost:8080/reservations \
 |---|---|---|
 | 1 | [락이 없으면 몇 명에게 중복으로 팔리나?](docs/experiments/01-no-lock.md) | 완료: 커넥션 풀 크기만큼 중복 |
 | 2 | [비관적 락, 낙관적 락, 조건부 UPDATE 중 뭐가 나은가?](docs/experiments/02-lock-comparison.md) | 완료: 낙관적 락 선택 |
-| 3 | 서버를 1대에서 3대로 늘리면 3배 빨라지나? | 예정 |
+| 3 | [서버를 1대에서 3대로 늘리면 3배 빨라지나?](docs/experiments/03-scale-out.md) | 진행 중 |
 | 4 | 대기열을 넣으면 DB가 버티나? | 예정 |
 | 5 | 결제 직후 서버를 죽이면 데이터가 맞나? | 예정 |
 
